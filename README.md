@@ -19,44 +19,6 @@ Nuke has a native bookmark system — any node can be flagged as a bookmark via 
 
 ---
 
-## Requirements
-
-| Nuke version | Python | Qt binding |
-|---|---|---|
-| 12 and above | Python 3 | PySide2 |
-
-> For Nuke 10.5 (Python 2.7 / PySide) a separate compatible version is available on request.
-
----
-
-## Installation
-
-**1.** Copy `bookmark_navigator.py` to your `.nuke` folder or to any folder already on your Nuke Python path.
-
-```
-~/.nuke/bookmark_navigator.py
-```
-
-**2.** Add the following lines to your existing `~/.nuke/menu.py`:
-
-```python
-import bookmark_navigator
-
-nuke.menu('Nuke').addCommand(
-    'Edit/Bookmark Navigator/Show',
-    bookmark_navigator.show,
-    'alt+b'
-)
-nuke.menu('Nuke').addCommand(
-    'Edit/Bookmark Navigator/Settings',
-    bookmark_navigator.show_settings
-)
-```
-
-**3.** Restart Nuke (or source your `menu.py`).
-
----
-
 ## Usage
 
 ### Opening the panel
@@ -103,12 +65,48 @@ Any node in Nuke has a `bookmark` knob. To enable it:
 3. Enable it — the node is now visible in Bookmark Navigator
 
 This is the same flag that Nuke's native `J` shortcut uses to cycle through bookmarks.
+---
+
+## Requirements
+
+| Nuke version | Python | Qt binding |
+|---|---|---|
+| 12 and above | Python 3 | PySide2 |
+
+---
+
+## Installation
+
+**1.** Copy `bookmark_navigator.py` to your `.nuke` folder or to any folder already on your Nuke Python path.
+
+```
+~/.nuke/bookmark_navigator.py
+```
+
+**2.** Add the following lines to your existing `~/.nuke/menu.py`:
+
+```python
+import bookmark_navigator
+
+nuke.menu('Nuke').addCommand(
+    'Edit/Bookmark Navigator/Show',
+    bookmark_navigator.show,
+    'alt+b'
+)
+nuke.menu('Nuke').addCommand(
+    'Edit/Bookmark Navigator/Settings',
+    bookmark_navigator.show_settings
+)
+```
+
+**3.** Restart Nuke (or source your `menu.py`).
 
 ---
 
 ## Settings
 
 Open `Edit > Bookmark Navigator > Settings` to configure:
+![Panel](docs/screenshot_panel.png)
 
 | Setting | Description | Default |
 |---|---|---|
