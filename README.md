@@ -106,7 +106,7 @@ nuke.menu('Nuke').addCommand(
 ## Settings
 
 Open `Edit > Bookmark Navigator > Settings` to configure:
-![Panel](docs/screenshot_panel.png)
+![Panel](docs/screenshot_panel.jpg)
 
 | Setting | Description | Default |
 |---|---|---|
