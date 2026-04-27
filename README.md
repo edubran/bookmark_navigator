@@ -18,7 +18,7 @@ Nuke has a native bookmark system — any node can be flagged as a bookmark via 
 - **Settings dialog** — configure everything from inside Nuke via `Edit > Bookmark Navigator > Settings`
 
 
-https://github.com/edubran/bookmark_navigator/issues/1#issuecomment-4329930897/screem_video.mp4
+https://github.com/user-attachments/assets/ec91eda6-ccf8-40cc-b961-fad47727b57c
 
 
 ---
