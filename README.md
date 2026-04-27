@@ -17,6 +17,10 @@ Nuke has a native bookmark system — any node can be flagged as a bookmark via 
 - **Per-user settings** — panel width, sort order, zoom level, filter bar toggle, all saved to `~/.nuke/bookmark_navigator_prefs.json`
 - **Settings dialog** — configure everything from inside Nuke via `Edit > Bookmark Navigator > Settings`
 
+
+https://github.com/edubran/bookmark_navigator/issues/1#issuecomment-4329930897
+
+
 ---
 
 ## Usage
@@ -134,6 +138,11 @@ menu.py                   # snippet to add to your existing menu.py
 
 **Eduardo Brandao**  
 [eduardo@bosonpost.com.br](mailto:eduardo@bosonpost.com.br)
+
+Did this tool help you?
+You can buy me a coffee via PayPal at eduardo@bosonpost.com.br
+or by purchasing my book.
+https://vfxebook-9dqwsk8s.manus.space/
 
 ---
 
