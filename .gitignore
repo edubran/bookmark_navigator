@@ -1,0 +1,24 @@
+# User preferences (generated at runtime, not tracked)
+bookmark_navigator_prefs.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Nuke autosaves
+*_autosave*
