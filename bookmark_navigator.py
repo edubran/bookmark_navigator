@@ -54,9 +54,10 @@ _DEFAULTS = {
     'sort_by'     : 'name',   # 'name' | 'type' | 'position'
     'show_filter' : True,
     'max_visible' : 14,
-    'panel_width' : 320,
+    'panel_width' : 400,
     'zoom_level'       : 1.0,
     'toggle_shortcut'  : 'ctrl+alt+b',
+    'recurse_groups'   : False,      # if True, also finds bookmarks inside Groups/Gizmos
 }
 
 _PREFS_PATH = os.path.join(
@@ -146,10 +147,11 @@ def _toggle_star(node_name):
 def _get_bookmark_nodes():
     """
     Return all nodes that have the native Nuke 'bookmark' knob set to True.
-    This is exactly the set the built-in J shortcut cycles through.
+    By default only scans the root level, ignoring nodes inside Groups/Gizmos.
+    Enable 'recurse_groups' in Settings to also include internal bookmarks.
     """
     result = []
-    for node in nuke.allNodes(recurseGroups=True):
+    for node in nuke.allNodes(recurseGroups=_cfg.get('recurse_groups', False)):
         knob = node.knob('bookmark')
         if knob is not None and knob.value():
             result.append(node)
@@ -269,18 +271,30 @@ class BookmarkRow(QtWidgets.QWidget):
         self._build_ui()
         self._apply_style()
 
+    # ~7px per character at font-size 12px is a safe average
+    _CHARS_PER_PX = 7
+
+    def _truncate(self, text):
+        # Reserve 70px for star button + margins, rest is for text
+        max_chars = max(10, (_cfg['panel_width'] - 70) // self._CHARS_PER_PX)
+        if len(text) > max_chars:
+            return text[:max_chars - 1] + u'...'
+        return text
+
     def _build_ui(self):
         layout = QtWidgets.QHBoxLayout(self)
         layout.setContentsMargins(10, 0, 6, 0)
-        layout.setSpacing(6)
+        layout.setSpacing(0)
 
-        # Label + type stack
+        # Fixed-width text area — star is always anchored to the right
         text_col = QtWidgets.QVBoxLayout()
         text_col.setSpacing(0)
-        text_col.setContentsMargins(0, 0, 0, 0)
+        text_col.setContentsMargins(0, 0, 8, 0)
 
-        self.lbl_name = QtWidgets.QLabel(self._label)
+        self.lbl_name = QtWidgets.QLabel(self._truncate(self._label))
         self.lbl_name.setStyleSheet('color:#e0e0e0; font-size:12px; background:transparent;')
+        self.lbl_name.setFixedWidth(_cfg['panel_width'] - 70)
+        self.lbl_name.setToolTip(self._label)
 
         self.lbl_type = QtWidgets.QLabel(self._type)
         self.lbl_type.setStyleSheet('color:#666; font-size:10px; background:transparent;')
@@ -288,11 +302,10 @@ class BookmarkRow(QtWidgets.QWidget):
         text_col.addWidget(self.lbl_name)
         text_col.addWidget(self.lbl_type)
         layout.addLayout(text_col)
-        layout.addStretch()
 
-        # Star button
+        # Star button — fixed size, always visible on the right
         self.star_btn = QtWidgets.QPushButton()
-        self.star_btn.setFixedSize(22, 22)
+        self.star_btn.setFixedSize(28, 28)
         self.star_btn.setCursor(QtCore.Qt.PointingHandCursor)
         self.star_btn.setFlat(True)
         self.star_btn.setStyleSheet("""
@@ -709,6 +722,9 @@ class SettingsDialog(QtWidgets.QDialog):
         self.chk_filter = QtWidgets.QCheckBox('Show search / filter bar')
         layout.addWidget(self.chk_filter)
 
+        self.chk_recurse = QtWidgets.QCheckBox('Include bookmarks inside Groups and Gizmos')
+        layout.addWidget(self.chk_recurse)
+
         layout.addWidget(self._section('Shortcuts'))
 
         lbl_sc   = QtWidgets.QLabel('Toggle bookmark on selected node')
@@ -768,6 +784,7 @@ class SettingsDialog(QtWidgets.QDialog):
         self.combo_sort.setCurrentIndex(self._sort_index(_cfg['sort_by']))
         self.spin_zoom.setValue(_cfg['zoom_level'])
         self.chk_filter.setChecked(_cfg['show_filter'])
+        self.chk_recurse.setChecked(_cfg.get('recurse_groups', False))
         self.edit_shortcut.setText(_cfg.get('toggle_shortcut', ''))
 
     def _reset(self):
@@ -776,6 +793,7 @@ class SettingsDialog(QtWidgets.QDialog):
         self.combo_sort.setCurrentIndex(self._sort_index(_DEFAULTS['sort_by']))
         self.spin_zoom.setValue(_DEFAULTS['zoom_level'])
         self.chk_filter.setChecked(_DEFAULTS['show_filter'])
+        self.chk_recurse.setChecked(_DEFAULTS.get('recurse_groups', False))
         self.edit_shortcut.setText(_DEFAULTS.get('toggle_shortcut', ''))
 
     def _save(self):
@@ -785,6 +803,7 @@ class SettingsDialog(QtWidgets.QDialog):
         _cfg['sort_by']     = self._sort_key(self.combo_sort.currentIndex())
         _cfg['zoom_level']  = round(self.spin_zoom.value(), 1)
         _cfg['show_filter']     = self.chk_filter.isChecked()
+        _cfg['recurse_groups']  = self.chk_recurse.isChecked()
         _cfg['toggle_shortcut'] = self.edit_shortcut.text().strip()
         _save_prefs()
         _register_toggle_shortcut(_cfg['toggle_shortcut'])
